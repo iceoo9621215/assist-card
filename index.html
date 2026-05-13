@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<title>長輩出國救命錦囊 ・ Travel Help Cards Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" crossorigin="anonymous"></script>
+<style>
+  :root {
+    --ink: #0f1620;
+    --ink-soft: #2a3441;
+    --paper: #fdfbf6;
+    --rule: #1a2330;
+    --accent: #b8341f;
+    --accent-2: #1f4e8c;
+    --accent-3: #c89635;
+    --accent-4: #2d6a4f;
+    --tint-warm: #f7efe0;
+    --tint-cool: #e8eef6;
+    --tint-red: #f5e3df;
+    --tint-green: #e3eee7;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: #d8d3c7;
+    font-family: 'Noto Sans TC', 'Inter', system-ui, sans-serif;
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  .app-container {
+    padding: 32px 24px 80px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 36px;
+  }
+  
+  /* Form Styles */
+  .form-container {
+    background: white;
+    padding: 32px;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    width: min(794px, 100%);
+  }
+  .form-container h1 {
+    margin-top: 0;
+    font-size: 24px;
+    color: var(--ink);
+    margin-bottom: 24px;
+    border-bottom: 2px solid var(--tint-cool);
+    padding-bottom: 12px;
+  }
+  .form-container h2 {
+    margin-top: 24px;
+    font-size: 18px;
+    border-bottom: 1px solid var(--tint-cool);
+    padding-bottom: 8px;
+    color: var(--ink);
+    margin-bottom: 16px;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .form-group.full-width {
+    grid-column: 1 / -1;
+  }
+  .form-group label {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink-soft);
+  }
+  .form-group input {
+    padding: 10px 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 16px;
+    font-family: 'Noto Sans TC', 'Inter', sans-serif;
+  }
+  .form-group input:focus {
+    outline: none;
+    border-color: var(--accent-2);
+    box-shadow: 0 0 0 3px rgba(31, 78, 140, 0.1);
+  }
+  .print-btn {
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    padding: 14px 24px;
+    font-size: 16px;
+    font-weight: bold;
+    border-radius: 6px;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 24px;
+    transition: background 0.2s;
+  }
+  .print-btn:hover {
+    background: var(--ink-soft);
+  }
+
+  /* Sheet Styles */
+  .stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 36px;
+    width: 100%;
+  }
+  .sheet {
+    width: 794px;
+    height: 1123px;
+    background: var(--paper);
+    box-shadow: 0 1px 0 rgba(0,0,0,0.04), 0 24px 60px -12px rgba(0,0,0,0.25);
+    position: relative;
+    page-break-after: always;
+    display: flex;
+    flex-direction: column;
+  }
+  .sheet-label {
+    position: absolute;
+    top: -22px; left: 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #4a5462;
+  }
+
+  .sheet .cut-line {
+    position: absolute;
+    top: 50%;
+    left: 0; right: 0;
+    height: 0;
+    border-top: 1.5px dashed rgba(15,22,32,0.45);
+    pointer-events: none;
+    z-index: 5;
+  }
+  .sheet .cut-line::before {
+    content: '✂ ─ ─ 沿此線剪 ・ CUT HERE ・ CORTAR AQUÍ ─ ─';
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--paper);
+    padding: 0 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    color: var(--ink-soft);
+  }
+
+  .sheet-inner {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .a5 {
+    height: 50%;
+    padding: 16px 22px 16px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+  .a5 .title-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+  }
+  .a5 .title-row .big-ic {
+    font-size: 64px;
+    line-height: 1;
+    flex-shrink: 0;
+    margin-top: -2px;
+  }
+  .a5 .title-row h2 { flex: 1; }
+  .a5.tint-red { background: var(--tint-red); }
+  .a5.tint-cool { background: var(--tint-cool); }
+  .a5.tint-warm { background: var(--tint-warm); }
+  .a5.tint-green { background: var(--tint-green); }
+  .a5.dark { background: var(--ink); color: var(--paper); }
+
+  .a5 .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 2px solid currentColor;
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
+  }
+  .a5 .head .num { white-space: nowrap; }
+  .a5 .head .badge { white-space: nowrap; }
+  .a5 .head .num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .a5.dark .head .num { color: rgba(255,255,255,0.7); }
+  .a5 .head .badge {
+    font-family: 'Inter', sans-serif;
+    font-weight: 800;
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--paper);
+    background: var(--ink);
+    padding: 4px 10px;
+  }
+  .a5.dark .head .badge { background: var(--accent); }
+  .a5.tint-red .head .badge { background: var(--accent); }
+  .a5.tint-cool .head .badge { background: var(--accent-2); }
+  .a5.tint-warm .head .badge { background: var(--accent-3); color: #1a1308; }
+  .a5.tint-green .head .badge { background: var(--accent-4); }
+
+  .gate-box {
+    margin-top: 4px;
+    border: 3px solid var(--ink);
+    background: #fff;
+    padding: 12px 16px 14px;
+    text-align: center;
+    color: var(--ink);
+  }
+  .gate-box .gate-lab {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 0.18em;
+    color: var(--ink-soft);
+    font-weight: 700;
+  }
+  .gate-box .gate-write {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 56px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    line-height: 1;
+    color: var(--ink);
+    margin: 6px 0 4px;
+  }
+  .gate-box .gate-hint {
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+
+  .a5 h2 {
+    margin: 0 0 4px;
+    font-size: 34px;
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: 0.01em;
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
+  }
+  .a5 h2 .en {
+    display: block;
+    font-family: 'Inter', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-top: 4px;
+  }
+  .a5 h2 .es {
+    display: block;
+    font-family: 'Inter', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--accent-2);
+    margin-top: 2px;
+    font-style: italic;
+  }
+  .a5.dark h2 .en { color: rgba(255,255,255,0.7); }
+  .a5.dark h2 .es { color: var(--accent-3); }
+
+  .a5 .body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 8px;
+    position: relative;
+    z-index: 1;
+    min-height: 0;
+    overflow: hidden;
+    justify-content: center;
+  }
+
+  .lang-block {
+    border-left: 4px solid currentColor;
+    padding: 3px 0 3px 12px;
+  }
+  .lang-block .lab {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 2px;
+    font-weight: 600;
+  }
+  .a5.dark .lang-block .lab { color: rgba(255,255,255,0.7); }
+
+  .lang-block.zh { border-color: var(--ink); }
+  .lang-block.en { border-color: var(--accent-2); }
+  .lang-block.es { border-color: var(--accent); }
+
+  .lang-block.zh .text {
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 22px;
+    line-height: 1.45;
+    font-weight: 600;
+  }
+  .lang-block.en .text {
+    font-family: 'Inter', sans-serif;
+    font-size: 19px;
+    line-height: 1.4;
+    font-weight: 600;
+  }
+  .lang-block.es .text {
+    font-family: 'Inter', sans-serif;
+    font-size: 19px;
+    line-height: 1.4;
+    font-weight: 600;
+    font-style: italic;
+  }
+  .lang-block .text strong { font-weight: 800; }
+  .a5.dark .lang-block .text { color: var(--paper); }
+
+  .phone-strip {
+    margin-top: 8px;
+    background: var(--accent);
+    color: var(--paper);
+    padding: 11px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
+  }
+  .phone-strip .ph-lab {
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    line-height: 1.25;
+    font-weight: 700;
+  }
+  .phone-strip .ph-lab .small {
+    display: block;
+    font-size: 9px;
+    opacity: 0.9;
+    letter-spacing: 0.16em;
+    margin-top: 1px;
+  }
+  .phone-strip .ph {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: 26px;
+    letter-spacing: 0.04em;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .phrase-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 6px;
+  }
+  .phrase-grid .pr {
+    background: rgba(15,22,32,0.06);
+    border-left: 4px solid var(--ink);
+    padding: 14px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .phrase-grid .pr .ic {
+    font-size: 36px;
+    width: 44px;
+    text-align: center;
+  }
+  .phrase-grid .pr .copy {
+    flex: 1;
+  }
+  .phrase-grid .pr .zh-t {
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+  .phrase-grid .pr .en-t {
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+  .phrase-grid .pr .es-t {
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent-2);
+    font-style: italic;
+  }
+
+  .name-block {
+    margin-bottom: 10px;
+  }
+  .name-block .pin {
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    font-weight: 700;
+  }
+  .a5.dark .name-block .pin { color: rgba(255,255,255,0.7); }
+  .name-block .nm {
+    font-size: 30px;
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: 0.01em;
+    margin-top: 4px;
+  }
+  .name-block .nm .zh-name {
+    margin-left: 10px;
+    font-size: 22px;
+    color: var(--accent);
+  }
+  .a5.dark .name-block .nm .zh-name { color: var(--accent-3); }
+
+  .pnr-tag {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    background: var(--ink);
+    color: var(--paper);
+    padding: 4px 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.12em;
+    margin-top: 4px;
+  }
+  .a5.dark .pnr-tag {
+    background: var(--accent-3);
+    color: var(--ink);
+  }
+  .pnr-tag .lb {
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    opacity: 0.7;
+  }
+
+  @media print {
+    @page { size: A4; margin: 0; }
+    html, body { background: white !important; }
+    .app-container { padding: 0; gap: 0; display: block; }
+    .no-print { display: none !important; }
+    .sheet-label { display: none !important; }
+    .sheet {
+      box-shadow: none !important;
+      width: 210mm;
+      height: 297mm;
+      page-break-after: always;
+    }
+    .sheet:last-child { page-break-after: auto; }
+    .stage { gap: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div id="root"></div>
+
+<script type="text/babel">
+  const { useState } = React;
+
+  const Head = ({ num, badge }) => (
+    <div className="head">
+      <span className="num">{num} / 14</span>
+      <span className="badge">{badge}</span>
+    </div>
+  );
+
+  const Title = ({ icon, zh, en, es }) => (
+    <div className="title-row">
+      {icon ? <div className="big-ic">{icon}</div> : null}
+      <h2>{zh}<span className="en">{en}</span>{es && <span className="es">{es}</span>}</h2>
+    </div>
+  );
+
+  const Lang = ({ kind, label, children }) => (
+    <div className={`lang-block ${kind}`}>
+      <div className="lab">{label}</div>
+      <div className="text">{children}</div>
+    </div>
+  );
+
+  const PhoneStrip = ({ phone }) => (
+    <div className="phone-strip">
+      <div className="ph-lab">緊急 ・ EMERGENCY<span className="small">EMERGENCIA</span></div>
+      <div className="ph">{phone || '___ ___ ___'}</div>
+    </div>
+  );
+
+  const Pr = ({ ic, zh, en, es }) => (
+    <div className="pr">
+      <span className="ic">{ic}</span>
+      <div className="copy">
+        <div className="zh-t">{zh}</div>
+        <div className="en-t">{en}</div>
+        <div className="es-t">{es}</div>
+      </div>
+    </div>
+  );
+
+  const Sheet1 = ({ data }) => (
+    <div className="sheet">
+      <div className="sheet-label">SHEET 1 / 7 ・ 主身分卡 + 回程行程</div>
+      <div className="cut-line"></div>
+      <div className="sheet-inner">
+        <div className="a5 dark">
+          <Head num="01" badge="ID ・ 主身分" />
+          <div className="title-row">
+            <div className="big-ic">👵</div>
+            <div className="name-block" style={{flex:1}}>
+              <div className="pin">PASSENGER ・ 乘客</div>
+              <div className="nm">{data.enName || 'NAME'} <span className="zh-name">{data.zhName || '姓名'}</span></div>
+              <div>
+                <span className="pnr-tag" style={{marginRight: '8px'}}><span className="lb">PNR</span>{data.pnr || '______'}</span>
+                {data.flightNum && <span className="pnr-tag"><span className="lb">FLIGHT</span>{data.flightNum}</span>}
+              </div>
+            </div>
+          </div>
+          <div className="body">
+            <Lang kind="zh" label="中文">您好。我是 <strong>{data.zhName || '___'}</strong>，<strong>不會說英文與西班牙文</strong>。我獨自旅行，需要您的協助。</Lang>
+            <Lang kind="en" label="ENGLISH">Hello. I am <strong>{data.enName || '___'}</strong>. I do <strong>not speak English or Spanish</strong>. I travel <strong>alone</strong>.</Lang>
+            <Lang kind="es" label="ESPAÑOL">Hola. Soy <strong>{data.enName || '___'}</strong>. <strong>No hablo inglés ni español</strong>. Viajo <strong>sola</strong>.</Lang>
+          </div>
+          <PhoneStrip phone={data.phone} />
+        </div>
+
+        <div className="a5 tint-red">
+          <Head num="02" badge="SOLO ・ 回程獨自" />
+          <Title icon="✈️" zh="獨自回程" en="Solo Return" es="Regreso sola" />
+          <div className="body">
+            <Lang kind="zh" label="中文">我 <strong>獨自</strong> 飛回{data.destination || '目的地'}{data.transit ? `，於 ${data.transit} 轉機` : ''}。請特別協助。</Lang>
+            <Lang kind="en" label="ENGLISH">Flying <strong>alone</strong> to {data.destination || 'destination'} {data.transit ? `, transit at ${data.transit}` : ''}. Please assist.</Lang>
+            <Lang kind="es" label="ESPAÑOL">Vuelo <strong>sola</strong> a {data.destination || 'destino'}. Ayuda, por favor.</Lang>
+          </div>
+          <PhoneStrip phone={data.phone} />
+        </div>
+      </div>
+    </div>
+  );
+
+  const Sheet2 = ({ data }) => (
+    <div className="sheet">
+      <div className="sheet-label">SHEET 2 / 7 ・ 求助卡 + 登機門卡</div>
+      <div className="cut-line"></div>
+      <div className="sheet-inner">
+        <div className="a5 tint-cool">
+          <Head num="03" badge="HELP ・ 求助" />
+          <Title icon="🆘" zh="請幫助我" en="Please Help Me" es="Ayúdenme" />
+          <div className="body">
+            <Lang kind="zh" label="中文">我是長者，獨自旅行，<strong>不會英語</strong>。如果我看起來迷路，請帶我去服務台或撥電話。</Lang>
+            <Lang kind="en" label="ENGLISH">Senior travelling alone, <strong>no English</strong>. If I look lost, take me to a service desk or call the number.</Lang>
+            <Lang kind="es" label="ESPAÑOL">Persona mayor sola. Si parezco perdida, llévenme a información o llamen al número.</Lang>
+          </div>
+          <PhoneStrip phone={data.phone} />
+        </div>
+
+        <div className="a5 tint-warm">
+          <Head num="04" badge="GATE ・ 帶我到登機門" />
+          <Title icon="🛫" zh="請帶我到登機門" en="Take Me to the Gate" es="A la puerta, por favor" />
+          <div className="body">
+            <Lang kind="zh" label="中文">我要去 <strong>{data.destination || '目的地'}</strong>，登機證在手。請帶我到 <strong>正確登機門</strong>。我不會看英文指標。</Lang>
+            <Lang kind="en" label="ENGLISH">I'm flying to <strong>{data.destination || 'destination'}</strong>. Boarding pass in hand. Please escort me to the <strong>correct gate</strong>. I cannot read English signs.</Lang>
+            <div className="gate-box">
+              <div className="gate-lab">GATE ・ 登機門 ・ PUERTA</div>
+              <div className="gate-write">_ _ _ _</div>
+              <div className="gate-hint">請地勤填寫 ・ Staff please write</div>
+            </div>
+          </div>
+          <PhoneStrip phone={data.phone} />
+        </div>
+      </div>
+    </div>
+  );
+
+  const Sheet3 = ({ data }) => (
+    <div className="sheet">
+      <div className="sheet-label">SHEET 3 / 7 ・ 輪椅 + 餐食選擇</div>
+      <div className="cut-line"></div>
+      <div className="sheet-inner">
+        <div className="a5 tint-warm">
+          <Head num="05" badge="WCHR ・ 輪椅" />
+          <Title icon="♿" zh="輪椅協助" en="Wheelchair" es="Silla de ruedas" />
+          <div className="body">
+            <Lang kind="zh" label="中文">我已申請 <strong>輪椅 (WCHR)</strong>。下機後在原地等。請送我到下一登機門。</Lang>
+            <Lang kind="en" label="ENGLISH">Requested <strong>wheelchair (WCHR)</strong>. Will wait at door. Please escort to next gate.</Lang>
+            <Lang kind="es" label="ESPAÑOL">He solicitado <strong>silla de ruedas</strong>. Esperaré en la puerta. Llévenme a la siguiente puerta.</Lang>
+          </div>
+          <PhoneStrip phone={data.phone} />
+        </div>
+
+        <div className="a5 tint-green">
+          <Head num="06" badge="MEAL ・ 餐食" />
+          <Title icon="🍽" zh="餐食選擇 ・ 指這裡" en="Meal Choice" es="Comida" />
+          <div className="body">
+            <div className="phrase-grid">
+              <Pr ic="🥩" zh="牛肉" en="Beef" es="Res" />
+              <Pr ic="🍗" zh="雞肉" en="Chicken" es="Pollo" />
+              <Pr ic="🐟" zh="魚" en="Fish" es="Pescado" />
+              <Pr ic="🥬" zh="素食" en="Vegetarian" es="Vegetariano" />
+              <Pr ic="🍚" zh="飯" en="Rice" es="Arroz" />
+              <Pr ic="🍜" zh="麵" en="Noodles" es="Fideos" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  const Sheet4 = ({ data }) => (
+    <div className="sheet">
+      <div className="sheet-label">SHEET 4 / 7 ・ 飲料卡 + 機上物品卡</div>
+      <div className="cut-line"></div>
+      <div className="sheet-inner">
+        <div className="a5 tint-green">
+          <Head num="07" badge="DRINK ・ 飲料" />
+          <Title icon="🥤" zh="飲料選擇 ・ 指這裡" en="Drinks" es="Bebidas" />
+          <div className="body">
+            <div className="phrase-grid">
+              <Pr ic="💧" zh="水" en="Water" es="Agua" />
+              <Pr ic="🍵" zh="熱茶" en="Hot tea" es="Té" />
+              <Pr ic="☕" zh="咖啡" en="Coffee" es="Café" />
+              <Pr ic="🥤" zh="可樂" en="Cola" es="Cola" />
+              <Pr ic="🧃" zh="果汁" en="Juice" es="Zumo" />
+              <Pr ic="🍷" zh="紅酒" en="Red wine" es="Vino" />
+            </div>
+          </div>
+        </div>
+
+        <div className="a5 tint-cool">
+          <Head num="08" badge="ITEMS ・ 機上物品" />
+          <Title icon="✋" zh="機上需求 ・ 指這裡" en="In-Flight Items" es="A bordo" />
+          <div className="body">
+            <div className="phrase-grid">
+              <Pr ic="🛏" zh="毯子" en="Blanket" es="Manta" />
+              <Pr ic="💤" zh="枕頭" en="Pillow" es="Almohada" />
+              <Pr ic="🎧" zh="耳機" en="Headphones" es="Auriculares" />
+              <Pr ic="🚻" zh="廁所" en="Toilet" es="Baño" />
+              <Pr ic="⚠️" zh="不舒服" en="Unwell" es="Mal" />
+              <Pr ic="🆘" zh="幫忙" en="Help" es="Ayuda" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  const Sheet5 = ({ data }) => (
+    <div className="sheet">
+      <div className="sheet-label">SHEET 5 / 7 ・ 行李遺失卡 + 抵達卡</div>
+      <div className="cut-line"></div>
+      <div className="sheet-inner">
+        <div className="a5 tint-cool">
+          <Head num="09" badge="LOST BAG ・ 行李" />
+          <Title icon="🧳" zh="行李遺失" en="Lost Baggage" es="Equipaje perdido" />
+          <div className="body">
+            <Lang kind="zh" label="中文">我的 <strong>託運行李未到</strong>。PNR <strong>{data.pnr || '______'}</strong>。請帶我到 Lost &amp; Found 並協助填表。</Lang>
+            <Lang kind="en" label="ENGLISH">My <strong>checked bag is missing</strong>. PNR <strong>{data.pnr || '______'}</strong>. Take me to <strong>Lost &amp; Found</strong>, help me file a report.</Lang>
+            <Lang kind="es" label="ESPAÑOL">Mi <strong>equipaje no llegó</strong>. PNR <strong>{data.pnr || '______'}</strong>. Llévenme a <strong>Objetos Perdidos</strong>.</Lang>
+          </div>
+          <PhoneStrip phone={data.phone} />
+        </div>
+
+        <div className="a5 tint-green">
+          <Head num="10" badge="ARRIVAL ・ 抵達目的地" />
+          <Title icon="🛬" zh={`抵達${data.destination || '目的地'}`} en={`Arrival in ${data.destination || 'destination'}`} es="Llegada" />
+          <div className="body">
+            <Lang kind="zh" label="中文">抵達 <strong>{data.destination || '目的地'}</strong> 後，<strong>家人會在入境大廳接機</strong>。請協助到 Arrival Hall。</Lang>
+            <Lang kind="en" label="ENGLISH">On arrival at <strong>{data.destination || 'destination'}</strong>, family will <strong>meet me at Arrival Hall</strong>. Please help me get there.</Lang>
+            <Lang kind="es" label="ESPAÑOL">A la llegada en <strong>{data.destination || 'destino'}</strong>, mi familia me espera en <strong>Llegadas</strong>.</Lang>
+          </div>
+          <PhoneStrip phone={data.phone} />
+        </div>
+      </div>
+    </div>
+  );
+
+  const Sheet6 = ({ data }) => (
+    <div className="sheet">
+      <div className="sheet-label">SHEET 6 / 7 ・ 緊急電話卡 + 自我提醒卡</div>
+      <div className="cut-line"></div>
+      <div className="sheet-inner">
+        <div className="a5 tint-red">
+          <Head num="11" badge="SOS ・ 緊急電話" />
+          <Title icon="📞" zh="緊急聯絡" en="Emergency Call" es="Emergencia" />
+          <div className="body">
+            <Lang kind="zh" label="中文">若有任何狀況（延誤、登機門變、行李遺失），<strong>請立刻撥電話</strong>聯絡家人。對方說中英文。</Lang>
+            <Lang kind="en" label="ENGLISH">For any issue — delay, gate change, lost bag — <strong>please call below</strong>. Speaks Mandarin & English.</Lang>
+            <Lang kind="es" label="ESPAÑOL">Cualquier problema — <strong>llamen al número</strong>. Habla mandarín e inglés.</Lang>
+          </div>
+          <div className="phone-strip" style={{padding:'14px 16px'}}>
+            <div className="ph-lab">CONTACT ・ 聯絡人<span className="small">{data.contactName || 'CONTACT NAME'}</span></div>
+            <div className="ph" style={{fontSize:'30px'}}>{data.phone || '___ ___ ___'}</div>
+          </div>
+        </div>
+
+        <div className="a5 dark">
+          <Head num="12" badge="REMINDER ・ 自己看" />
+          <Title icon="📋" zh="出發前提醒" en="Self Reminder" es="Recordatorio" />
+          <div className="body">
+            <div className="lang-block zh" style={{borderColor:'#c89635'}}>
+              <div className="lab">給{data.zhName ? data.zhName + '自己' : '自己'} ・ FOR YOURSELF</div>
+              <div className="text" style={{fontSize:'20px', lineHeight:1.6}}>
+                ✅ 起飛前 <strong>2 小時</strong> 到登機門<br/>
+                ✅ <strong>護照、登機證</strong> 隨身不離身<br/>
+                {data.transit && <>✅ {data.transit} 下機 <strong>原地等輪椅</strong><br/></>}
+                ✅ 任何狀況：<strong>拿出卡片</strong> 給制服人員看<br/>
+                ✅ 緊急請打：<strong style={{color:'#f5b94d'}}>{data.phone || '緊急聯絡電話'}</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  const Sheet7 = ({ data }) => (
+    <div className="sheet">
+      <div className="sheet-label">SHEET 7 / 7 ・ 醫療需求卡 + 自訂需求卡</div>
+      <div className="cut-line"></div>
+      <div className="sheet-inner">
+        <div className="a5 tint-warm">
+          <Head num="13" badge="MEDICAL ・ 醫療需求" />
+          <Title icon="💊" zh="醫療與健康狀態" en="Medical Information" es="Condición Médica" />
+          <div className="body">
+            <Lang kind="zh" label="中文">{data.medicalZh || '無特殊醫療需求。'}</Lang>
+            <Lang kind="en" label="ENGLISH">{data.medicalEn || 'No special medical conditions.'}</Lang>
+          </div>
+          <PhoneStrip phone={data.phone} />
+        </div>
+
+        <div className="a5 tint-cool">
+          <Head num="14" badge="CUSTOM ・ 特殊需求" />
+          <Title icon="✨" zh={data.customTitleZh || '特殊需求'} en={data.customTitleEn || 'Special Request'} es="" />
+          <div className="body">
+            <Lang kind="zh" label="中文">{data.customZh || '（此為自訂卡片，可於表單中填寫您的特殊需求或備註事項）'}</Lang>
+            <Lang kind="en" label="ENGLISH">{data.customEn || '(This is a custom card. Editable via the generator form)'}</Lang>
+          </div>
+          <PhoneStrip phone={data.phone} />
+        </div>
+      </div>
+    </div>
+  );
+
+  const App = () => {
+    const [formData, setFormData] = useState({
+      zhName: '',
+      enName: '',
+      pnr: '',
+      flightNum: '',
+      phone: '',
+      contactName: '',
+      destination: '',
+      transit: '',
+      medicalZh: '',
+      medicalEn: '',
+      customTitleZh: '',
+      customTitleEn: '',
+      customZh: '',
+      customEn: ''
+    });
+
+    const handleChange = (e) => {
+      setFormData({ ...formData, [e.target.name]: e.target.value });
+    };
+
+    const handlePrint = () => {
+      window.print();
+    };
+
+    return (
+      <div className="app-container">
+        <div className="form-container no-print">
+          <h1>長輩出國救命錦囊 ・ 產生器</h1>
+          <div className="form-grid">
+            <div className="form-group">
+              <label>長輩中文姓名</label>
+              <input name="zhName" value={formData.zhName} onChange={handleChange} placeholder="例：王小明" />
+            </div>
+            <div className="form-group">
+              <label>長輩英文姓名</label>
+              <input name="enName" value={formData.enName} onChange={handleChange} placeholder="例：WANG, XIAO-MING" />
+            </div>
+            <div className="form-group">
+              <label>訂位代號 (PNR)</label>
+              <input name="pnr" value={formData.pnr} onChange={handleChange} placeholder="例：9QGQG6" />
+            </div>
+            <div className="form-group">
+              <label>航班號碼 (Flight No.)</label>
+              <input name="flightNum" value={formData.flightNum} onChange={handleChange} placeholder="例：BR087" />
+            </div>
+            <div className="form-group">
+              <label>緊急聯絡電話</label>
+              <input name="phone" value={formData.phone} onChange={handleChange} placeholder="例：+886 912 345 678 或 0912-345-678" />
+            </div>
+            <div className="form-group">
+              <label>緊急聯絡人 (全英文)</label>
+              <input name="contactName" value={formData.contactName} onChange={handleChange} placeholder="例：WANG, DA-MING" />
+            </div>
+            <div className="form-group">
+              <label>目的地</label>
+              <input name="destination" value={formData.destination} onChange={handleChange} placeholder="例：台北 TPE" />
+            </div>
+            <div className="form-group">
+              <label>轉機地 (若無請留白)</label>
+              <input name="transit" value={formData.transit} onChange={handleChange} placeholder="例：阿布達比 AUH" />
+            </div>
+          </div>
+
+          <h2>自訂卡片 1：醫療與健康狀態 (Medical)</h2>
+          <div className="form-grid">
+            <div className="form-group full-width">
+              <label>中文說明</label>
+              <input name="medicalZh" value={formData.medicalZh} onChange={handleChange} placeholder="例：我有高血壓，需要定時服藥。請勿給我過鹹的食物。" />
+            </div>
+            <div className="form-group full-width">
+              <label>英文說明</label>
+              <input name="medicalEn" value={formData.medicalEn} onChange={handleChange} placeholder="例：I have hypertension and need to take medication regularly." />
+            </div>
+          </div>
+
+          <h2>自訂卡片 2：完全自訂需求 (Custom)</h2>
+          <div className="form-grid">
+            <div className="form-group">
+              <label>卡片標題 (中文)</label>
+              <input name="customTitleZh" value={formData.customTitleZh} onChange={handleChange} placeholder="例：特殊安排" />
+            </div>
+            <div className="form-group">
+              <label>卡片標題 (英文)</label>
+              <input name="customTitleEn" value={formData.customTitleEn} onChange={handleChange} placeholder="例：Special Arrangement" />
+            </div>
+            <div className="form-group full-width">
+              <label>中文說明</label>
+              <input name="customZh" value={formData.customZh} onChange={handleChange} placeholder="例：請幫我將這封信交給海關人員。" />
+            </div>
+            <div className="form-group full-width">
+              <label>英文說明</label>
+              <input name="customEn" value={formData.customEn} onChange={handleChange} placeholder="例：Please help me hand this letter to the customs officer." />
+            </div>
+          </div>
+
+          <button className="print-btn" onClick={handlePrint}>列印救命錦囊 (共 7 張 A4)</button>
+        </div>
+
+        <div className="stage">
+          <Sheet1 data={formData} />
+          <Sheet2 data={formData} />
+          <Sheet3 data={formData} />
+          <Sheet4 data={formData} />
+          <Sheet5 data={formData} />
+          <Sheet6 data={formData} />
+          <Sheet7 data={formData} />
+        </div>
+      </div>
+    );
+  };
+
+  const root = ReactDOM.createRoot(document.getElementById('root'));
+  root.render(<App />);
+</script>
+</body>
+</html>
